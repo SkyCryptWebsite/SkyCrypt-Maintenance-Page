@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { PUBLIC_DISCORD_INVITE } from "$app/env/public";
+  import { PUBLIC_DISCORD_INVITE, PUBLIC_STATUS_PAGE } from "$app/env/public";
   import { Button } from "#lib/components/ui/button";
   import * as Card from "#lib/components/ui/card";
 </script>
@@ -12,11 +12,11 @@
     </Card.Header>
     <Card.Content class="flex flex-col gap-4">
       <p>We are currently performing maintenance on SkyCrypt. Please check back later.</p>
-      <p>In the meantime, you can join our Discord server for updates</p>
-      <p>
-        <Button href={PUBLIC_DISCORD_INVITE} target="_blank" rel="noopener noreferrer" class="w-full">
-          Join Discord
-        </Button>
+      <p>In the meantime, you can join our Discord server for updates or check out our status page</p>
+      <p class="flex gap-2">
+        <Button href={PUBLIC_DISCORD_INVITE} target="_blank" rel="noopener noreferrer" class="basis-1/2"
+          >Join Discord</Button>
+        <Button href={PUBLIC_STATUS_PAGE} class="basis-1/2" variant="outline">Status Page</Button>
       </p>
     </Card.Content>
   </Card.Root>
