@@ -52,3 +52,20 @@ npm run build
 ```
 
 You can preview the production build with `npm run preview`.
+
+## Docker deployment
+
+The Deploy workflow publishes `ghcr.io/skycryptwebsite/skycrypt-maintenance-page`
+for both `linux/amd64` and `linux/arm64`. Docker automatically selects the matching
+architecture when pulling the image.
+
+After merging deployment changes into `main`, wait for the Deploy workflow to
+successfully publish `ghcr.io/skycryptwebsite/skycrypt-maintenance-page:main`, then
+pull the updated image and redeploy. Existing tags are not updated until the
+workflow completes.
+
+To verify the published architectures:
+
+```sh
+docker buildx imagetools inspect ghcr.io/skycryptwebsite/skycrypt-maintenance-page:main
+```
