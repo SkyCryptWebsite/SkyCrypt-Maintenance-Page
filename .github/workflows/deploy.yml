@@ -1,0 +1,76 @@
+name: Deploy
+
+on:
+  push:
+    paths:
+      - "src/**"
+      - "static/**"
+      - "drizzle/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - ".env.example"
+      - ".npmrc"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "vite.config.ts"
+      - ".changeset/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+env:
+  CONTAINER_REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+  SHORT_SHA: 0000000
+
+jobs:
+  package:
+    name: Build and push image
+    runs-on: ubuntu-latest
+
+    permissions:
+      packages: write
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+
+    steps:
+      - name: Git checkout
+        uses: actions/checkout@v7
+
+      - name: Assign short SHA
+        run: echo "SHORT_SHA=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+
+      - name: Registry login
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.CONTAINER_REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.CONTAINER_REGISTRY }}/${{ env.IMAGE_NAME }}
+
+      - name: Build and Push
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          cache-from: type=gha,scope=skycrypt-maintenance-${{ github.ref_name }}
+          cache-to: type=gha,mode=max,scope=skycrypt-maintenance-${{ github.ref_name }}
+          build-args: |
+            ORIGIN=https://maintenance.shiiyu.moe
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Attest Build Provenance
+        uses: actions/attest@v4
+        with:
+          subject-name: ${{ env.CONTAINER_REGISTRY }}/${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
